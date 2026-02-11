@@ -1,0 +1,122 @@
+---
+title: "Credit_Risk_Model"
+format: 
+  html:
+    embed-resources: true
+    code-fold: true
+    toc: true
+    toc-location: left
+    other-links:
+      - text: Kaggle
+        href: https://www.kaggle.com/datasets/laotse/credit-risk-dataset?utm_source=copilot.com 
+jupyter: python3
+execute:
+  echo: true
+  warning: true
+  error: true
+---
+
+## Introduction
+
+This document walks through a small reproducible workflow for importing the public credit-risk dataset and running a short exploratory data analysis (EDA). The Quarto output will include a left-hand table of contents for easy navigation.
+
+## 1 — Importing the dataset
+
+The CSV file should be located in the project root. Update the path in the code below if it lives elsewhere.
+
+```{python}
+# Import data
+import pandas as pd
+
+# Adjust the path if the CSV is not in the same directory as this document
+data = pd.read_csv('credit_risk_dataset.csv')
+
+# Show the first rows
+data.head()
+```
+
+## 2 — Exploratory data analysis
+
+Below are a few small, reproducible checks that help get a feel for the dataset: row/column counts, column types, summary statistics, and missing values.
+
+### 2.1 Quick shape & types
+
+```{python}
+print(f"Rows: {data.shape[0]}, Columns: {data.shape[1]}")
+print('\nColumn types:')
+print(data.dtypes)
+```
+
+### 2.2 Summary statistics
+
+```{python}
+# Numeric and object summaries (transpose for easier reading)
+display(data.describe(include='all').transpose())
+```
+At first glance, we notice that there's an individual aged 144, the majority of customers are renters and that on average, the loan interest rate 
+rate is 11%. We will look deeper and clean this data.
+
+### 2.3 Missing values
+
+```{python}
+print('Missing values per column:')
+print(data.isnull().sum())
+```
+Most variables are reliably populated with the exception of loan interest rate and person employment length.
+
+### 2.4 Data cleaning and imputation
+
+We start first by deleting some records that do not make sense
+```{python}
+
+import seaborn as sns
+
+data = data[~data['person_age']>100]
+```
+
+### 2.5 Variable visualizations
+
+Below are visualizations of some variables in the dataset.
+
+```{python}
+import matplotlib.pyplot as plt
+
+# Example: histogram of a numeric column (change column name as needed)
+col = None
+for c in data.columns:
+    if data[c].dtype.kind in 'biufc':
+        col = c
+        break
+
+if col is not None:
+    plt.figure(figsize=(6,4))
+    plt.hist(data[col].dropna(), bins=20, edgecolor='black')
+    plt.title(f'Distribution of {col}')
+    plt.xlabel(col)
+    plt.ylabel('Frequency')
+    plt.tight_layout()
+    plt.show()
+else:
+    print('No numeric columns found for histogram example.')
+```
+
+Loan amount
+
+```{python}
+import plotly.express as px
+import numpy as np
+import math as math
+
+fig_Loan_amount = px.histogram(data, x='loan_amnt', nbins = round(math.sqrt(data.shape[0])), title = "Loan distribution")
+fig_Loan_amount.show()
+
+fig_Person_age = px.histogram(data, x='person_age', nbins = 30, title = "Person Age")
+fig_Person_age.show()
+
+```
+
+## Notes
+
+- Notes to be added here
+
+
